@@ -1,0 +1,157 @@
+---
+import { actions } from 'astro:actions';
+
+interface Props {
+  email: string;
+}
+
+const { email } = Astro.props;
+const result = Astro.getActionResult(actions.submitAddress);
+const error = result?.error;
+---
+
+<div class="step-container" transition:animate="slide">
+  <h2>Step 2: Shipping Address</h2>
+  <p>Sending to: <strong>{email}</strong></p>
+
+  <form method="POST" action={actions.submitAddress}>
+    <div class="form-group">
+      <label for="street">Street Address</label>
+      <input
+        type="text"
+        id="street"
+        name="street"
+        required
+        minlength="5"
+        placeholder="123 Main St"
+        aria-describedby={error?.fields?.street ? 'street-error' : undefined}
+      />
+      {error?.fields?.street && (
+        <div id="street-error" class="error-message">
+          {error.fields.street.join(', ')}
+        </div>
+      )}
+    </div>
+
+    <div class="form-group">
+      <label for="city">City</label>
+      <input
+        type="text"
+        id="city"
+        name="city"
+        required
+        minlength="2"
+        placeholder="New York"
+        aria-describedby={error?.fields?.city ? 'city-error' : undefined}
+      />
+      {error?.fields?.city && (
+        <div id="city-error" class="error-message">
+          {error.fields.city.join(', ')}
+        </div>
+      )}
+    </div>
+
+    <div class="form-group">
+      <label for="zipCode">ZIP Code</label>
+      <input
+        type="text"
+        id="zipCode"
+        name="zipCode"
+        required
+        placeholder="12345"
+        aria-describedby={error?.fields?.zipCode ? 'zip-error' : undefined}
+      />
+      {error?.fields?.zipCode && (
+        <div id="zip-error" class="error-message">
+          {error.fields.zipCode.join(', ')}
+        </div>
+      )}
+    </div>
+
+    {error && !error.fields && (
+      <div class="error-message">
+        {error.message}
+      </div>
+    )}
+
+    <button type="submit">Continue to Payment</button>
+  </form>
+</div>
+
+<style>
+  .step-container {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  h2 {
+    color: #333;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 2rem;
+  }
+
+  p strong {
+    color: #4a90e2;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #4a90e2;
+  }
+
+  input:invalid:not(:placeholder-shown) {
+    border-color: #e74c3c;
+  }
+
+  .error-message {
+    color: #e74c3c;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+  }
+
+  button {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background-color: #4a90e2;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  button:hover {
+    background-color: #357abd;
+  }
+
+  button:active {
+    background-color: #2e6ba8;
+  }
+</style>

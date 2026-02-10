@@ -1,0 +1,169 @@
+---
+import Step1Email from '../components/Step1Email.astro';
+import Step2Address from '../components/Step2Address.astro';
+import Step3Payment from '../components/Step3Payment.astro';
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+
+// Get state from locals
+const { state } = Astro.locals;
+const currentStep = state.currentStep || 1;
+const email = state.email;
+const address = state.address;
+const orderComplete = state.orderComplete;
+
+console.log('state in page');
+console.log(state);
+
+---
+
+<Layout>
+  <main>
+    <div class="container">
+      <h1>Checkout</h1>
+
+      <div class="progress-indicator">
+        <div class={`step ${currentStep >= 1 ? 'active' : ''} ${currentStep > 1 ? 'completed' : ''}`}>
+          <div class="step-number">1</div>
+          <div class="step-label">Email</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class={`step ${currentStep >= 2 ? 'active' : ''} ${currentStep > 2 ? 'completed' : ''}`}>
+          <div class="step-number">2</div>
+          <div class="step-label">Address</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class={`step ${currentStep >= 3 ? 'active' : ''} ${orderComplete ? 'completed' : ''}`}>
+          <div class="step-number">3</div>
+          <div class="step-label">Payment</div>
+        </div>
+      </div>
+
+      <div class="step-content">
+        {currentStep === 1 && <Step1Email />}
+        {currentStep === 2 && email && <Step2Address email={email} />}
+        {currentStep === 3 && email && address && (
+          <Step3Payment email={email} address={address} orderComplete={orderComplete} />
+        )}
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+  }
+
+  .progress-indicator {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    padding: 0 2rem;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-number {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #e0e0e0;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .step.active .step-number {
+    background-color: #4a90e2;
+    color: white;
+  }
+
+  .step.completed .step-number {
+    background-color: #27ae60;
+    color: white;
+  }
+
+  .step.completed .step-number::after {
+    content: '✓';
+  }
+
+  .step-label {
+    font-size: 0.875rem;
+    color: #666;
+    font-weight: 600;
+  }
+
+  .progress-line {
+    flex: 1;
+    height: 2px;
+    background-color: #e0e0e0;
+    margin: 0 1rem;
+    position: relative;
+    top: -20px;
+  }
+
+  .step-content {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 1.5rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .progress-indicator {
+      padding: 0 0.5rem;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      font-size: 1rem;
+    }
+
+    .step-label {
+      font-size: 0.75rem;
+    }
+
+    .progress-line {
+      margin: 0 0.5rem;
+      top: -16px;
+    }
+  }
+</style>

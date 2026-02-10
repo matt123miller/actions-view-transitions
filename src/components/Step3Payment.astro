@@ -1,0 +1,169 @@
+---
+import { actions } from 'astro:actions';
+
+interface Props {
+  email: string;
+  address: {
+    street: string;
+    city: string;
+    zipCode: string;
+  };
+  orderComplete?: boolean;
+}
+
+const { email, address, orderComplete } = Astro.props;
+const result = Astro.getActionResult(actions.completeCheckout);
+const error = result?.error;
+const success = result?.data?.success || orderComplete;
+---
+
+<div class="step-container" transition:animate="slide">
+  {success ? (
+    <div class="success-message">
+      <h2>Order Complete!</h2>
+      <p>Your order has been successfully placed.</p>
+
+      <div class="order-summary">
+        <h3>Order Details</h3>
+        <div class="summary-item">
+          <strong>Email:</strong>
+          <span>{email}</span>
+        </div>
+        <div class="summary-item">
+          <strong>Shipping Address:</strong>
+          <span>
+            {address.street}<br />
+            {address.city}, {address.zipCode}
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <>
+      <h2>Step 3: Review & Complete</h2>
+      <p>Review your order details before completing.</p>
+
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-item">
+          <strong>Email:</strong>
+          <span>{email}</span>
+        </div>
+        <div class="summary-item">
+          <strong>Shipping Address:</strong>
+          <span>
+            {address.street}<br />
+            {address.city}, {address.zipCode}
+          </span>
+        </div>
+      </div>
+
+      {error && (
+        <div class="error-message">
+          {error.message}
+        </div>
+      )}
+
+      <form method="POST" action={actions.completeCheckout}>
+        <button type="submit">Complete Order</button>
+      </form>
+    </>
+  )}
+</div>
+
+<style>
+  .step-container {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  h2 {
+    color: #333;
+    margin-bottom: 0.5rem;
+  }
+
+  h3 {
+    color: #333;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 2rem;
+  }
+
+  .order-summary {
+    background-color: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .summary-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .summary-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .summary-item strong {
+    min-width: 140px;
+    color: #333;
+  }
+
+  .summary-item span {
+    color: #666;
+    line-height: 1.5;
+  }
+
+  .success-message {
+    text-align: center;
+  }
+
+  .success-message h2 {
+    color: #27ae60;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .success-message .order-summary {
+    text-align: left;
+    margin-top: 2rem;
+  }
+
+  .error-message {
+    color: #e74c3c;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: #fee;
+    border-radius: 4px;
+    border: 1px solid #fcc;
+  }
+
+  button {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background-color: #27ae60;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  button:hover {
+    background-color: #229954;
+  }
+
+  button:active {
+    background-color: #1e8449;
+  }
+</style>
